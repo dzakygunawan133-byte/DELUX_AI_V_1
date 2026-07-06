@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delux AI - Premium AI Chat</title>
+    <style>
+        /* ===============================
+           CSS VARIABLES & RESET
+        =============================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #0a0a0f;
+            --dark: #12121a;
+            --dark-card: #1a1a2e;
+            --dark-hover: #252540;
+            --neon-blue: #00d4ff;
+            --neon-purple: #a855f7;
+            --neon-glow: 0 0 20px rgba(0, 212, 255, 0.3);
+            --text-primary: #e8e8f0;
+            --text-secondary: #a0a0b8;
+            --border-color: #2a2a45;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 300px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--black);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ===============================
+           CUSTOM SCROLLBAR
+        =============================== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-blue);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-purple);
+        }
+
+        /* ===============================
+           LOADING SCREEN
+        =============================== */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--black);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #loading-screen.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .loader-ring {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--neon-blue);
+            border-bottom-color: var(--neon-purple);
+            animation: spin 1s linear infinite;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        .loader-ring::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-left-color: var(--neon-purple);
+            border-right-color: var(--neon-blue);
+            animation: spin 0.6s linear infinite reverse;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .loader-text {
+            font-size: 20px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* ===============================
+           GLASS & NEON UTILITIES
+        =============================== */
+        .glass {
+            background: rgba(26, 26, 46, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .neon-border {
+            border: 1px solid var(--neon-blue);
+            box-shadow: var(--neon-glow);
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: #fff;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+        .btn-neon:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.4);
+        }
+        .btn-neon:active {
+            transform: scale(0.97);
+        }
+
+        .btn-outline-neon {
+            background: transparent;
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-outline-neon:hover {
+            background: var(--neon-blue);
+            color: var(--black);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* RIPPLE EFFECT */
+        .ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        .ripple::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            padding-top: 100%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(0);
+            opacity: 0;
+            pointer-events: none;
+            top: 50%;
+            left: 50%;
+            translate: -50% -50%;
+            transition: none;
+        }
+        .ripple:active::after {
+            animation: rippleAnim 0.6s ease-out forwards;
+        }
+        @keyframes rippleAnim {
+            to {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+        /* ===============================
+           LANDING PAGE
+        =============================== */
+        #landing {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Cyber Background */
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .cyber-bg .grid-line {
+            position: absolute;
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.03), transparent);
+        }
+        .cyber-bg .grid-line.h {
+            width: 100%;
+            height: 1px;
+            top: 20%;
+            left: 0;
+        }
+        .cyber-bg .grid-line.h2 {
+            top: 60%;
+        }
+        .cyber-bg .grid-line.v {
+            width: 1px;
+            height: 100%;
+            left: 20%;
+            top: 0;
+            background: linear-gradient(180deg, rgba(168, 85, 247, 0.03), transparent);
+        }
+        .cyber-bg .grid-line.v2 {
+            left: 70%;
+        }
+
+        .cyber-bg .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            animation: floatOrb 8s ease-in-out infinite alternate;
+        }
+        .cyber-bg .glow-orb.o1 {
+            width: 400px;
+            height: 400px;
+            background: var(--neon-blue);
+            top: -100px;
+            right: -100px;
+        }
+        .cyber-bg .glow-orb.o2 {
+            width: 300px;
+            height: 300px;
+            background: var(--neon-purple);
+            bottom: -50px;
+            left: -50px;
+            animation-delay: -4s;
+        }
+        @keyframes floatOrb {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                transform: translate(40px, 30px) scale(1.2);
+            }
+        }
+
+        .cyber-bg .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--neon-blue);
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: particleDrift 20s linear infinite;
+        }
+        @keyframes particleDrift {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-10vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        .landing-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 720px;
+            animation: fadeUp 1s ease forwards;
+        }
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .landing-logo {
+            font-size: 64px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 60px rgba(0, 212, 255, 0.15);
+        }
+        .landing-sub {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+        .landing-desc {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 12px auto 36px;
+            line-height: 1.7;
+        }
+
+        .landing-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+        }
+        .landing-buttons .btn-neon,
+        .landing-buttons .btn-outline-neon {
+            min-width: 140px;
+        }
+
+        .landing-footer {
+            position: absolute;
+            bottom: 24px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-secondary);
+            opacity: 0.5;
+            z-index: 1;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===============================
+           AUTH PAGES (Login / Register)
+        =============================== */
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 36px;
+            border-radius: var(--radius);
+            background: rgba(18, 18, 26, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: var(--shadow);
+            animation: fadeUp 0.6s ease forwards;
+        }
+        .auth-card h2 {
+            font-size: 28px;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .auth-card .sub {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .auth-card label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .auth-card input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 15px;
+            transition: var(--transition);
+            outline: none;
+        }
+        .auth-card input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+        .auth-card .input-group {
+            margin-bottom: 18px;
+        }
+
+        .auth-card .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+        .auth-card .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--neon-blue);
+            cursor: pointer;
+        }
+
+        .auth-card .forgot-link {
+            color: var(--neon-blue);
+            text-decoration: none;
+            font-size: 14px;
+            float: right;
+            margin-top: -42px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .auth-card .forgot-link:hover {
+            color: var(--neon-purple);
+        }
+
+        .auth-card .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .auth-card .auth-switch a {
+            color: var(--neon-blue);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .auth-card .auth-switch a:hover {
+            color: var(--neon-purple);
+        }
+
+        .auth-card .btn-neon {
+            width: 100%;
+            padding: 14px;
+            font-size: 17px;
+        }
+
+        /* ===============================
+           DASHBOARD
+        =============================== */
+        #dashboard {
+            display: none;
+            height: 100vh;
+            overflow: hidden;
+            background: var(--black);
+            position: relative;
+        }
+        #dashboard.active {
+            display: flex;
+        }
+
+        /* ===============================
+           SIDEBAR - SLIDE OUT
+        =============================== */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: var(--sidebar-width);
+            max-width: 85vw;
+            height: 100vh;
+            background: var(--dark);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 4px 0 40px rgba(0, 0, 0, 0.6);
+            overflow-y: auto;
+        }
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-brand {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sidebar-brand .close-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 28px;
+            cursor: pointer;
+            transition: var(--transition);
+            -webkit-text-fill-color: var(--text-secondary);
+            padding: 0 8px;
+        }
+        .sidebar-brand .close-sidebar:hover {
+            color: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        .sidebar .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+        .sidebar .menu-item:hover {
+            background: var(--dark-hover);
+            color: var(--text-primary);
+        }
+        .sidebar .menu-item.active {
+            background: rgba(0, 212, 255, 0.08);
+            color: var(--neon-blue);
+            border-left: 3px solid var(--neon-blue);
+        }
+        .sidebar .menu-item .icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar .menu-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 12px 0;
+        }
+
+        .sidebar .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            margin-top: 8px;
+        }
+        .sidebar .chat-history .history-item {
+            padding: 10px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .sidebar .chat-history .history-item:hover {
+            background: var(--dark-hover);
+            color: var(--text-primary);
+        }
+        .sidebar .chat-history .history-item .h-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sidebar .chat-history .history-item .h-actions {
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .sidebar .chat-history .history-item:hover .h-actions {
+            opacity: 1;
+        }
+        .sidebar .chat-history .history-item .h-actions button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+        .sidebar .chat-history .history-item .h-actions button:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        /* ===============================
+           TOGGLE SIDEBAR BUTTON
+        =============================== */
+        .toggle-sidebar-btn {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 100;
+            background: rgba(26, 26, 46, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 10px 12px;
+            font-size: 22px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .toggle-sidebar-btn:hover {
+            background: var(--dark-hover);
+            border-color: var(--neon-blue);
+        }
+        .toggle-sidebar-btn.visible {
+            display: flex;
+        }
+
+        /* ===============================
+           MAIN CHAT AREA
+        =============================== */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: var(--black);
+            position: relative;
+            width: 100%;
+        }
+
+        .chat-header {
+            padding: 16px 28px 16px 72px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(10px);
+            min-height: 68px;
+        }
+        .chat-header .chat-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .chat-header .chat-title span {
+            color: var(--text-secondary);
+            font-weight: 400;
+            font-size: 13px;
+        }
+        .chat-header .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .chat-header .header-actions button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 18px;
+            transition: var(--transition);
+        }
+        .chat-header .header-actions button:hover {
+            background: var(--dark-hover);
+            color: var(--text-primary);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Message Bubbles */
+        .msg {
+            max-width: 80%;
+            padding: 14px 20px;
+            border-radius: 18px;
+            animation: slideIn 0.3s ease forwards;
+            line-height: 1.6;
+            font-size: 15px;
+            position: relative;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(168, 85, 247, 0.15));
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-bottom-right-radius: 6px;
+        }
+        .msg.ai {
+            align-self: flex-start;
+            background: rgba(26, 26, 46, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-bottom-left-radius: 6px;
+        }
+        .msg .msg-label {
+            font-size: 11px;
+            font-weight: 600;
+            opacity: 0.4;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+        .msg .msg-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            opacity: 0.3;
+            transition: var(--transition);
+        }
+        .msg:hover .msg-actions {
+            opacity: 1;
+        }
+        .msg .msg-actions button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .msg .msg-actions button:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+        }
+
+        .msg .typing-indicator {
+            display: flex;
+            gap: 6px;
+            padding: 4px 0;
+        }
+        .msg .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--neon-blue);
+            border-radius: 50%;
+            animation: typingBounce 1.4s ease-in-out infinite;
+        }
+        .msg .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .msg .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes typingBounce {
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+                opacity: 0.3;
+            }
+            30% {
+                transform: translateY(-8px);
+                opacity: 1;
+            }
+        }
+
+        /* Chat Input */
+        .chat-input-area {
+            padding: 16px 28px 24px;
+            border-top: 1px solid var(--border-color);
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        .chat-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 4px 4px 4px 18px;
+            transition: var(--transition);
+        }
+        .chat-input-wrapper:focus-within {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.05);
+        }
+        .chat-input-wrapper input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            padding: 12px 0;
+        }
+        .chat-input-wrapper input::placeholder {
+            color: var(--text-secondary);
+        }
+        .chat-input-wrapper .input-actions {
+            display: flex;
+            gap: 4px;
+        }
+        .chat-input-wrapper .input-actions button {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: var(--transition);
+            font-size: 18px;
+        }
+        .chat-input-wrapper .input-actions button:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+        .chat-input-wrapper .input-actions button.send-btn {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: #fff;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .chat-input-wrapper .input-actions button.send-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+        .chat-input-wrapper .input-actions button.send-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ===============================
+           PANELS (Profile & Settings)
+        =============================== */
+        .panel {
+            display: none;
+            flex-direction: column;
+            padding: 24px 32px;
+            height: 100%;
+            overflow-y: auto;
+            width: 100%;
+        }
+        .panel.active {
+            display: flex;
+        }
+        .panel h2 {
+            font-size: 24px;
+            margin-bottom: 4px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .panel .panel-sub {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .profile-card {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        .profile-card .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #fff;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .profile-card .info h3 {
+            font-size: 20px;
+        }
+        .profile-card .info p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        .profile-card .info .badge {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(168, 85, 247, 0.15);
+            color: var(--neon-purple);
+            margin-top: 4px;
+        }
+
+        .settings-group {
+            margin-bottom: 20px;
+        }
+        .settings-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .settings-group select,
+        .settings-group input[type="range"] {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+        .settings-group select:focus {
+            border-color: var(--neon-blue);
+        }
+        .settings-group .toggle-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .settings-group .toggle-group button {
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 13px;
+        }
+        .settings-group .toggle-group button.active {
+            border-color: var(--neon-blue);
+            background: rgba(0, 212, 255, 0.08);
+            color: var(--neon-blue);
+        }
+        .settings-group .toggle-group button:hover {
+            border-color: var(--neon-blue);
+        }
+
+        /* ===============================
+           POPUP (Upgrade VIP)
+        =============================== */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 24px;
+            animation: fadeIn 0.3s ease;
+        }
+        .popup-overlay.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .popup-content {
+            background: var(--dark-card);
+            border-radius: var(--radius);
+            padding: 40px 36px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: var(--shadow);
+            animation: scaleIn 0.3s ease forwards;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .popup-content h2 {
+            font-size: 26px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+        .popup-content .popup-sub {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .popup-content .close-popup {
+            float: right;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 28px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: -12px;
+        }
+        .popup-content .close-popup:hover {
+            color: var(--text-primary);
+            transform: rotate(90deg);
+        }
+
+        .vip-plan {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+        .vip-plan:hover {
+            border-color: rgba(0, 212, 255, 0.15);
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .vip-plan .plan-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .vip-plan .plan-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .vip-plan .plan-price {
+            color: var(--neon-blue);
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .vip-plan .plan-btn {
+            padding: 6px 18px;
+            border-radius: 30px;
+            border: 1px solid var(--neon-blue);
+            background: transparent;
+            color: var(--neon-blue);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: var(--transition);
+        }
+        .vip-plan .plan-btn:hover {
+            background: var(--neon-blue);
+            color: var(--black);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        /* ===============================
+           RESPONSIVE
+        =============================== */
+        @media (max-width: 768px) {
+            .toggle-sidebar-btn {
+                display: flex !important;
+            }
+            .chat-header {
+                padding: 12px 16px 12px 64px;
+            }
+            .chat-messages {
+                padding: 16px;
+            }
+            .msg {
+                max-width: 92%;
+            }
+            .chat-input-area {
+                padding: 12px 16px 16px;
+            }
+            .landing-logo {
+                font-size: 40px;
+            }
+            .auth-card {
+                padding: 28px 20px;
+            }
+            .popup-content {
+                padding: 28px 20px;
+            }
+            .profile-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .sidebar {
+                max-width: 85vw;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .landing-buttons .btn-neon,
+            .landing-buttons .btn-outline-neon {
+                min-width: 120px;
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            .vip-plan {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .vip-plan .plan-btn {
+                width: 100%;
+                text-align: center;
+            }
+            .auth-card .forgot-link {
+                float: none;
+                display: block;
+                margin-top: 4px;
+            }
+            .chat-header .chat-title {
+                font-size: 14px;
+            }
+            .panel {
+                padding: 16px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .toggle-sidebar-btn {
+                display: none !important;
+            }
+            .sidebar {
+                position: relative;
+                left: 0 !important;
+                width: 280px;
+                min-width: 280px;
+                max-width: 280px;
+                border-right: 1px solid var(--border-color);
+                box-shadow: none;
+                z-index: 1;
+                background: var(--dark);
+                padding: 20px 16px;
+            }
+            .sidebar-overlay {
+                display: none !important;
+            }
+            .sidebar-brand .close-sidebar {
+                display: none !important;
+            }
+            .chat-header {
+                padding: 16px 28px;
+            }
+            #dashboard {
+                display: flex !important;
+            }
+            #dashboard:not(.active) .sidebar {
+                display: none;
+            }
+        }
+
+        /* Utility */
+        .hidden {
+            display: none !important;
+        }
+        .flex-1 {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===============================
+    LOADING SCREEN
+    =============================== -->
+    <div id="loading-screen">
+        <div class="loader-ring"></div>
+        <div class="loader-text">DELUX AI</div>
+    </div>
+
+    <!-- ===============================
+    CYBER BACKGROUND (Landing & Auth)
+    =============================== -->
+    <div class="cyber-bg" id="cyberBg">
+        <div class="grid-line h"></div>
+        <div class="grid-line h2"></div>
+        <div class="grid-line v"></div>
+        <div class="grid-line v2"></div>
+        <div class="glow-orb o1"></div>
+        <div class="glow-orb o2"></div>
+    </div>
+
+    <!-- ===============================
+    LANDING PAGE
+    =============================== -->
+    <div id="landing">
+        <div class="landing-content">
+            <div class="landing-logo">Delux AI</div>
+            <div class="landing-sub">✦ Premium AI Assistant ✦</div>
+            <p class="landing-desc">
+                Kecerdasan buatan generasi terbaru dengan teknologi canggih.
+                Siap membantu Anda kapan saja, di mana saja.
+            </p>
+            <div class="landing-buttons">
+                <button class="btn-neon ripple" onclick="showAuth('login')">Login</button>
+                <button class="btn-outline-neon ripple" onclick="showAuth('register')">Register</button>
+                <button class="btn-neon ripple" style="background:linear-gradient(135deg,var(--neon-purple),var(--neon-blue));" onclick="showAuth('login')">Try AI</button>
+            </div>
+        </div>
+        <div class="landing-footer">
+            Developed by Raziq Dzaky Gunawan &bull; Copyright &copy; 2026 Delux AI
+        </div>
+    </div>
+
+    <!-- ===============================
+    LOGIN PAGE (hidden by default)
+    =============================== -->
+    <div id="loginPage" class="auth-page" style="display:none;">
+        <div class="auth-card">
+            <button style="float:right;background:none;border:none;color:var(--text-secondary);font-size:24px;cursor:pointer;" onclick="showLanding()">&times;</button>
+            <h2>Login</h2>
+            <p class="sub">Masuk ke akun Delux AI Anda</p>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUser" placeholder="Masukkan username" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPass" placeholder="Masukkan password" required>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="rememberMe">
+                    <label for="rememberMe">Remember Me</label>
+                </div>
+                <span class="forgot-link" onclick="alert('Hubungi admin untuk reset password.')">Forgot Password?</span>
+                <button type="submit" class="btn-neon ripple">Login</button>
+            </form>
+            <div class="auth-switch">
+                Belum punya akun? <a onclick="showAuth('register')">Register</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===============================
+    REGISTER PAGE (hidden by default)
+    =============================== -->
+    <div id="registerPage" class="auth-page" style="display:none;">
+        <div class="auth-card">
+            <button style="float:right;background:none;border:none;color:var(--text-secondary);font-size:24px;cursor:pointer;" onclick="showLanding()">&times;</button>
+            <h2>Register</h2>
+            <p class="sub">Buat akun Delux AI baru</p>
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="regUser" placeholder="Pilih username" required>
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" placeholder="Email aktif" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="regPass" placeholder="Minimal 6 karakter" required minlength="6">
+                </div>
+                <div class="input-group">
+                    <label>Konfirmasi Password</label>
+                    <input type="password" id="regPassConfirm" placeholder="Ulangi password" required>
+                </div>
+                <button type="submit" class="btn-neon ripple">Register</button>
+            </form>
+            <div class="auth-switch">
+                Sudah punya akun? <a onclick="showAuth('login')">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===============================
+    DASHBOARD
+    =============================== -->
+    <div id="dashboard">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+        <!-- Toggle Sidebar Button (mobile) -->
+        <button class="toggle-sidebar-btn" id="toggleSidebarBtn" onclick="toggleSidebar()">
+            &#9776;
+        </button>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                Delux AI
+                <button class="close-sidebar" onclick="closeSidebar()">&times;</button>
+            </div>
+
+            <button class="menu-item active" data-panel="chat" onclick="switchPanel('chat');closeSidebar();">
+                <span class="icon">+</span>
+                <span>New Chat</span>
+            </button>
+            <button class="menu-item" data-panel="chat" onclick="switchPanel('chat');closeSidebar();">
+                <span class="icon">&#128220;</span>
+                <span>Riwayat Chat</span>
+            </button>
+
+            <div class="menu-divider"></div>
+
+            <div class="chat-history" id="chatHistory">
+                <!-- Dynamic history items -->
+            </div>
+
+            <div class="menu-divider"></div>
+
+            <button class="menu-item" onclick="switchPanel('chat');closeSidebar();">
+                <span class="icon">&#128270;</span>
+                <span>Search Chat</span>
+            </button>
+            <button class="menu-item" onclick="switchPanel('chat');closeSidebar();">
+                <span class="icon">&#9998;</span>
+                <span>Rename Chat</span>
+            </button>
+            <button class="menu-item" onclick="deleteCurrentChat();closeSidebar();">
+                <span class="icon">&#128465;</span>
+                <span>Delete Chat</span>
+            </button>
+
+            <div class="menu-divider"></div>
+
+            <button class="menu-item" onclick="showVipPopup();closeSidebar();">
+                <span class="icon">&#9733;</span>
+                <span>Upgrade VIP</span>
+            </button>
+            <button class="menu-item" onclick="switchPanel('profile');closeSidebar();">
+                <span class="icon">&#128100;</span>
+                <span>Profile</span>
+            </button>
+            <button class="menu-item" onclick="switchPanel('settings');closeSidebar();">
+                <span class="icon">&#9881;</span>
+                <span>Settings</span>
+            </button>
+
+            <div class="menu-divider"></div>
+
+            <button class="menu-item" onclick="handleLogout();closeSidebar();" style="color:#ff6b6b;">
+                <span class="icon">&#10148;</span>
+                <span>Logout</span>
+            </button>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="chat-main" id="chatPanel">
+            <div class="chat-header">
+                <div class="chat-title" id="chatTitle">Percakapan Baru <span>• Delux AI</span></div>
+                <div class="header-actions">
+                    <button onclick="toggleSidebar()" id="headerMenuBtn" title="Menu">&#9776;</button>
+                    <span style="font-size:13px;color:var(--text-secondary);">FREE</span>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages appear here -->
+                <div class="msg ai">
+                    <div class="msg-label">Delux AI</div>
+                    Halo! Saya Delux AI, asisten cerdas Anda. Ada yang bisa saya bantu hari ini?
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="chat-input-wrapper">
+                    <input type="text" id="chatInput" placeholder="Tanyakan apa saja..." onkeydown="if(event.key==='Enter') sendMessage()">
+                    <div class="input-actions">
+                        <button onclick="sendMessage()" class="send-btn" id="sendBtn">Kirim</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Panel -->
+        <div class="panel" id="profilePanel">
+            <h2>Profile</h2>
+            <p class="panel-sub">Informasi akun Anda</p>
+            <div class="profile-card">
+                <div class="avatar" id="profileAvatar">RD</div>
+                <div class="info">
+                    <h3 id="profileName">User</h3>
+                    <p id="profileEmail">user@email.com</p>
+                    <span class="badge">FREE</span>
+                </div>
+            </div>
+            <div style="background:rgba(255,255,255,0.02);padding:16px;border-radius:12px;border:1px solid var(--border-color);">
+                <p style="color:var(--text-secondary);font-size:14px;">Status Akun: <strong style="color:var(--neon-blue);">FREE</strong></p>
+                <p style="color:var(--text-secondary);font-size:14px;margin-top:4px;">Bergabung: 2026</p>
+                <button class="btn-outline-neon" style="margin-top:12px;padding:8px 24px;font-size:14px;" onclick="showVipPopup()">Upgrade ke VIP</button>
+            </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div class="panel" id="settingsPanel">
+            <h2>Settings</h2>
+            <p class="panel-sub">Sesuaikan pengalaman Delux AI</p>
+
+            <div class="settings-group">
+                <label>Tema</label>
+                <div class="toggle-group">
+                    <button class="active" onclick="setTheme('dark',this)">Dark Mode</button>
+                    <button onclick="setTheme('light',this)">Light Mode</button>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <label>Ukuran Font</label>
+                <select id="fontSizeSelect" onchange="setFontSize(this.value)">
+                    <option value="14">Kecil</option>
+                    <option value="15" selected>Sedang</option>
+                    <option value="17">Besar</option>
+                </select>
+            </div>
+
+            <div class="settings-group">
+                <label>Bahasa</label>
+                <select id="langSelect" onchange="setLanguage(this.value)">
+                    <option value="id">Indonesia</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+
+            <div class="settings-group">
+                <label>Tentang Delux AI</label>
+                <div style="background:rgba(255,255,255,0.02);padding:16px;border-radius:12px;border:1px solid var(--border-color);">
+                    <p style="color:var(--text-secondary);font-size:14px;line-height:1.7;">
+                        <strong>Delux AI</strong> adalah asisten kecerdasan buatan premium yang dirancang untuk membantu berbagai keperluan sehari-hari. Dikembangkan oleh <strong>Raziq Dzaky Gunawan</strong> dengan teknologi mutakhir.
+                    </p>
+                    <p style="color:var(--text-secondary);font-size:13px;margin-top:8px;">Versi 2.0 &bull; 2026</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===============================
+    VIP POPUP
+    =============================== -->
+    <div class="popup-overlay" id="vipPopup">
+        <div class="popup-content">
+            <button class="close-popup" onclick="closeVipPopup()">&times;</button>
+            <h2>&#9733; Upgrade VIP</h2>
+            <p class="popup-sub">Pilih paket premium untuk pengalaman terbaik.</p>
+
+            <div class="vip-plan">
+                <div class="plan-info">
+                    <span class="plan-name">VIP 1 Hari</span>
+                    <span class="plan-price">Rp1.000</span>
+                </div>
+                <button class="plan-btn" onclick="buyVip('VIP 1 Hari', 'Rp1.000')">Beli Sekarang</button>
+            </div>
+            <div class="vip-plan">
+                <div class="plan-info">
+                    <span class="plan-name">VIP 1 Minggu</span>
+                    <span class="plan-price">Rp3.000</span>
+                </div>
+                <button class="plan-btn" onclick="buyVip('VIP 1 Minggu', 'Rp3.000')">Beli Sekarang</button>
+            </div>
+            <div class="vip-plan">
+                <div class="plan-info">
+                    <span class="plan-name">VIP 1 Bulan</span>
+                    <span class="plan-price">Rp5.000</span>
+                </div>
+                <button class="plan-btn" onclick="buyVip('VIP 1 Bulan', 'Rp5.000')">Beli Sekarang</button>
+            </div>
+            <div class="vip-plan" style="border-color:var(--neon-purple);">
+                <div class="plan-info">
+                    <span class="plan-name" style="color:var(--neon-purple);">VIP Permanen</span>
+                    <span class="plan-price" style="color:var(--neon-purple);">Rp20.000</span>
+                </div>
+                <button class="plan-btn" style="border-color:var(--neon-purple);color:var(--neon-purple);" onclick="buyVip('VIP Permanen', 'Rp20.000')">Beli Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===============================
+        // DATA STATE
+        // ===============================
+        let currentUser = {
+            username: 'User',
+            email: 'user@email.com'
+        };
+        let chatHistory = [];
+        let currentChatId = null;
+        let isProcessing = false;
+        let typingTimer = null;
+        let currentMessages = [];
+
+        const aiResponses = [
+            "Tentu! Saya akan bantu Anda dengan hal itu. Berikut penjelasan lengkapnya...",
+            "Pertanyaan yang bagus! Mari kita bahas secara mendetail...",
+            "Saya mengerti maksud Anda. Berikut solusi yang bisa diterapkan...",
+            "Menarik! Saya punya beberapa insight tentang topik ini...",
+            "Baik, saya akan analisis dari berbagai sudut pandang...",
+            "Tunggu sebentar, saya sedang memproses data terkait...",
+            "Saya menemukan beberapa referensi menarik untuk pertanyaan Anda...",
+            "Berdasarkan pengalaman, pendekatan terbaik adalah...",
+            "Izinkan saya menjelaskan dengan contoh sederhana...",
+            "Saya sangat antusias membahas ini! Mari mulai..."
+        ];
+
+        // ===============================
+        // SIDEBAR TOGGLE
+        // ===============================
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+            document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ===============================
+        // INIT
+        // ===============================
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.add('hide');
+            }, 1500);
+
+            const bg = document.getElementById('cyberBg');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDelay = (Math.random() * 20) + 's';
+                p.style.animationDuration = (15 + Math.random() * 20) + 's';
+                p.style.width = (2 + Math.random() * 4) + 'px';
+                p.style.height = p.style.width;
+                bg.appendChild(p);
+            }
+
+            // Handle desktop: show sidebar always
+            if (window.innerWidth >= 769) {
+                document.getElementById('sidebar').classList.add('open');
+            }
+
+            loadChats();
+            if (chatHistory.length === 0) {
+                createNewChat();
+            } else {
+                loadChat(chatHistory[0].id);
+            }
+            renderHistory();
+
+            // Window resize handler
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 769) {
+                    document.getElementById('sidebar').classList.add('open');
+                    document.getElementById('sidebarOverlay').classList.remove('active');
+                } else {
+                    // Don't auto-close, just let user control
+                }
+            });
+
+            // Close sidebar on escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
+                    closeVipPopup();
+                }
+            });
+
+            // Mobile: show toggle button
+            if (window.innerWidth < 769) {
+                document.getElementById('toggleSidebarBtn').classList.add('visible');
+                document.getElementById('headerMenuBtn').style.display = 'block';
+            } else {
+                document.getElementById('toggleSidebarBtn').classList.remove('visible');
+                document.getElementById('headerMenuBtn').style.display = 'none';
+            }
+        };
+
+        // ===============================
+        // NAVIGATION
+        // ===============================
+        function showLanding() {
+            document.getElementById('landing').style.display = 'flex';
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('registerPage').style.display = 'none';
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        function showAuth(type) {
+            document.getElementById('landing').style.display = 'none';
+            document.getElementById('loginPage').style.display = type === 'login' ? 'flex' : 'none';
+            document.getElementById('registerPage').style.display = type === 'register' ? 'flex' : 'none';
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        function showDashboard() {
+            document.getElementById('landing').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('registerPage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'flex';
+            document.getElementById('dashboard').classList.add('active');
+
+            if (window.innerWidth >= 769) {
+                document.getElementById('sidebar').classList.add('open');
+            }
+
+            switchPanel('chat');
+        }
+
+        // ===============================
+        // AUTH HANDLERS
+        // ===============================
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value.trim();
+            if (!user || !pass) {
+                alert('Harap isi username dan password.');
+                return;
+            }
+            currentUser.username = user;
+            currentUser.email = user + '@delux.ai';
+            document.getElementById('profileName').textContent = user;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('profileAvatar').textContent = user.slice(0, 2).toUpperCase();
+            showDashboard();
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const user = document.getElementById('regUser').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const pass = document.getElementById('regPass').value;
+            const confirm = document.getElementById('regPassConfirm').value;
+            if (!user || !email || !pass || !confirm) {
+                alert('Semua field harus diisi.');
+                return;
+            }
+            if (pass !== confirm) {
+                alert('Password dan konfirmasi password tidak cocok.');
+                return;
+            }
+            if (pass.length < 6) {
+                alert('Password minimal 6 karakter.');
+                return;
+            }
+            currentUser.username = user;
+            currentUser.email = email;
+            document.getElementById('profileName').textContent = user;
+            document.getElementById('profileEmail').textContent = email;
+            document.getElementById('profileAvatar').textContent = user.slice(0, 2).toUpperCase();
+            showDashboard();
+        }
+
+        // ===============================
+        // CHAT SYSTEM
+        // ===============================
+        function createNewChat() {
+            const id = 'chat_' + Date.now();
+            const chat = {
+                id: id,
+                name: 'Percakapan Baru',
+                messages: []
+            };
+            chatHistory.unshift(chat);
+            saveChats();
+            renderHistory();
+            loadChat(id);
+            document.getElementById('chatTitle').innerHTML = 'Percakapan Baru <span>• Delux AI</span>';
+        }
+
+        function loadChat(id) {
+            const chat = chatHistory.find(c => c.id === id);
+            if (!chat) return;
+            currentChatId = id;
+            currentMessages = chat.messages;
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = '';
+            if (currentMessages.length === 0) {
+                const welcome = document.createElement('div');
+                welcome.className = 'msg ai';
+                welcome.innerHTML = `
+                    <div class="msg-label">Delux AI</div>
+                    Halo! Saya Delux AI, asisten cerdas Anda. Ada yang bisa saya bantu hari ini?
+                `;
+                container.appendChild(welcome);
+            } else {
+                currentMessages.forEach(msg => {
+                    appendMessage(msg.role, msg.content, false);
+                });
+            }
+            container.scrollTop = container.scrollHeight;
+            document.getElementById('chatTitle').innerHTML = chat.name + ' <span>• Delux AI</span>';
+            document.querySelectorAll('.history-item').forEach(el => {
+                el.style.background = el.dataset.id === id ? 'rgba(0,212,255,0.08)' : '';
+            });
+        }
+
+        function appendMessage(role, content, save = true) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = `msg ${role}`;
+            const label = role === 'user' ? 'Anda' : 'Delux AI';
+            div.innerHTML = `
+                <div class="msg-label">${label}</div>
+                <div class="msg-content">${content}</div>
+                ${role === 'ai' ? `
+                <div class="msg-actions">
+                    <button onclick="copyMessage(this)">&#128203; Copy</button>
+                    <button onclick="regenerateMessage(this)">&#8635; Regenerate</button>
+                </div>` : ''}
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+
+            if (save && role === 'user') {
+                const chat = chatHistory.find(c => c.id === currentChatId);
+                if (chat) {
+                    chat.messages.push({ role: 'user', content: content });
+                    if (chat.messages.length === 1) {
+                        const newName = content.slice(0, 30) + (content.length > 30 ? '...' : '');
+                        chat.name = newName;
+                        document.getElementById('chatTitle').innerHTML = newName + ' <span>• Delux AI</span>';
+                        renderHistory();
+                    }
+                    saveChats();
+                }
+            }
+            if (save && role === 'ai') {
+                const chat = chatHistory.find(c => c.id === currentChatId);
+                if (chat) {
+                    chat.messages.push({ role: 'ai', content: content });
+                    saveChats();
+                }
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text || isProcessing) return;
+
+            appendMessage('user', text);
+            input.value = '';
+            input.focus();
+
+            isProcessing = true;
+            document.getElementById('sendBtn').disabled = true;
+
+            const container = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'msg ai';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="msg-label">Delux AI</div>
+                <div class="typing-indicator">
+                    <span></span><span></span><span></span>
+                </div>
+            `;
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+
+            const delay = 800 + Math.random() * 1200;
+            typingTimer = setTimeout(() => {
+                const typingEl = document.getElementById('typingIndicator');
+                if (typingEl) typingEl.remove();
+
+                const response = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+                appendMessage('ai', response);
+
+                isProcessing = false;
+                document.getElementById('sendBtn').disabled = false;
+            }, delay);
+        }
+
+        function regenerateMessage(btn) {
+            const msgDiv = btn.closest('.msg');
+            if (!msgDiv) return;
+            const contentDiv = msgDiv.querySelector('.msg-content');
+            if (!contentDiv) return;
+
+            const newResponse = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+            contentDiv.textContent = newResponse;
+
+            const chat = chatHistory.find(c => c.id === currentChatId);
+            if (chat) {
+                for (let i = chat.messages.length - 1; i >= 0; i--) {
+                    if (chat.messages[i].role === 'ai') {
+                        chat.messages[i].content = newResponse;
+                        break;
+                    }
+                }
+                saveChats();
+            }
+        }
+
+        function copyMessage(btn) {
+            const msgDiv = btn.closest('.msg');
+            const content = msgDiv.querySelector('.msg-content')?.textContent || '';
+            navigator.clipboard.writeText(content).then(() => {
+                btn.textContent = '&#10003; Copied!';
+                setTimeout(() => { btn.textContent = '&#128203; Copy'; }, 2000);
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = content;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                textarea.remove();
+                btn.textContent = '&#10003; Copied!';
+                setTimeout(() => { btn.textContent = '&#128203; Copy'; }, 2000);
+            });
+        }
+
+        function deleteCurrentChat() {
+            if (!currentChatId) return;
+            if (!confirm('Hapus percakapan ini?')) return;
+            const idx = chatHistory.findIndex(c => c.id === currentChatId);
+            if (idx > -1) {
+                chatHistory.splice(idx, 1);
+                saveChats();
+                renderHistory();
+                if (chatHistory.length > 0) {
+                    loadChat(chatHistory[0].id);
+                } else {
+                    createNewChat();
+                }
+            }
+        }
+
+        // ===============================
+        // HISTORY MANAGEMENT
+        // ===============================
+        function renderHistory() {
+            const container = document.getElementById('chatHistory');
+            container.innerHTML = '';
+            chatHistory.forEach(chat => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.dataset.id = chat.id;
+                if (chat.id === currentChatId) {
+                    div.style.background = 'rgba(0,212,255,0.08)';
+                }
+                div.innerHTML = `
+                    <span class="h-name" onclick="loadChat('${chat.id}')">${chat.name}</span>
+                    <div class="h-actions">
+                        <button onclick="renameChat('${chat.id}')" title="Rename">&#9998;</button>
+                        <button onclick="deleteChat('${chat.id}')" title="Delete">&#128465;</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function saveChats() {
+            try {
+                localStorage.setItem('delux_chats', JSON.stringify(chatHistory));
+            } catch (e) {}
+        }
+
+        function loadChats() {
+            try {
+                const data = localStorage.getItem('delux_chats');
+                if (data) {
+                    chatHistory = JSON.parse(data);
+                }
+            } catch (e) {
+                chatHistory = [];
+            }
+        }
+
+        function renameChat(id) {
+            const chat = chatHistory.find(c => c.id === id);
+            if (!chat) return;
+            const newName = prompt('Nama baru untuk chat ini:', chat.name);
+            if (newName && newName.trim()) {
+                chat.name = newName.trim();
+                saveChats();
+                renderHistory();
+                if (id === currentChatId) {
+                    document.getElementById('chatTitle').innerHTML = chat.name + ' <span>• Delux AI</span>';
+                }
+            }
+        }
+
+        function deleteChat(id) {
+            if (!confirm('Hapus chat ini dari riwayat?')) return;
+            const idx = chatHistory.findIndex(c => c.id === id);
+            if (idx > -1) {
+                chatHistory.splice(idx, 1);
+                saveChats();
+                renderHistory();
+                if (id === currentChatId) {
+                    if (chatHistory.length > 0) {
+                        loadChat(chatHistory[0].id);
+                    } else {
+                        createNewChat();
+                    }
+                }
+            }
+        }
+
+        // ===============================
+        // PANEL SWITCHING
+        // ===============================
+        function switchPanel(panel) {
+            const chatPanel = document.getElementById('chatPanel');
+            const profilePanel = document.getElementById('profilePanel');
+            const settingsPanel = document.getElementById('settingsPanel');
+
+            chatPanel.style.display = panel === 'chat' ? 'flex' : 'none';
+            profilePanel.classList.toggle('active', panel === 'profile');
+            settingsPanel.classList.toggle('active', panel === 'settings');
+
+            document.querySelectorAll('.sidebar .menu-item').forEach(el => {
+                el.classList.remove('active');
+                if (el.dataset.panel === panel) el.classList.add('active');
+            });
+
+            if (panel === 'chat' && currentChatId) {
+                loadChat(currentChatId);
+            }
+        }
+
+        // ===============================
+        // VIP
+        // ===============================
+        function showVipPopup() {
+            document.getElementById('vipPopup').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeVipPopup() {
+            document.getElementById('vipPopup').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function buyVip(name, price) {
+            const msg =
+                `Halo Admin Delux AI.%0A%0ASaya ingin membeli paket:%0A${name}%0A%0AHarga:%0A${price}%0A%0AMohon informasi pembayaran.`;
+            window.open(`https://wa.me/62895359159911?text=${msg}`, '_blank');
+            closeVipPopup();
+        }
+
+        // ===============================
+        // SETTINGS
+        // ===============================
+        function setTheme(mode, btn) {
+            const parent = btn.closest('.toggle-group');
+            parent.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (mode === 'light') {
+                document.documentElement.style.setProperty('--black', '#f0f2f5');
+                document.documentElement.style.setProperty('--dark', '#e4e6eb');
+                document.documentElement.style.setProperty('--dark-card', '#d8dbe0');
+                document.documentElement.style.setProperty('--dark-hover', '#c8cbd0');
+                document.documentElement.style.setProperty('--text-primary', '#1a1a2e');
+                document.documentElement.style.setProperty('--text-secondary', '#4a4a6a');
+                document.documentElement.style.setProperty('--border-color', '#c0c4cc');
+                document.querySelector('.chat-main').style.background = '#f0f2f5';
+                document.querySelector('.chat-header').style.background = 'rgba(240,242,245,0.8)';
+                document.querySelector('.chat-input-area').style.background = 'rgba(240,242,245,0.8)';
+            } else {
+                document.documentElement.style.setProperty('--black', '#0a0a0f');
+                document.documentElement.style.setProperty('--dark', '#12121a');
+                document.documentElement.style.setProperty('--dark-card', '#1a1a2e');
+                document.documentElement.style.setProperty('--dark-hover', '#252540');
+                document.documentElement.style.setProperty('--text-primary', '#e8e8f0');
+                document.documentElement.style.setProperty('--text-secondary', '#a0a0b8');
+                document.documentElement.style.setProperty('--border-color', '#2a2a45');
+                document.querySelector('.chat-main').style.background = '';
+                document.querySelector('.chat-header').style.background = '';
+                document.querySelector('.chat-input-area').style.background = '';
+            }
+        }
+
+        function setFontSize(size) {
+            document.querySelectorAll('.msg, .chat-input-wrapper input, .chat-header .chat-title').forEach(el => {
+                el.style.fontSize = size + 'px';
+            });
+        }
+
+        function setLanguage(lang) {
+            const greetings = {
+                id: 'Halo! Saya Delux AI, asisten cerdas Anda.',
+                en: 'Hello! I am Delux AI, your smart assistant.'
+            };
+            const welcome = document.querySelector('.msg.ai .msg-content');
+            if (welcome && greetings[lang]) {
+                welcome.textContent = greetings[lang];
+            }
+        }
+
+        // ===============================
+        // LOGOUT
+        // ===============================
+        function handleLogout() {
+            if (confirm('Yakin ingin logout?')) {
+                document.getElementById('dashboard').classList.remove('active');
+                document.getElementById('dashboard').style.display = 'none';
+                showLanding();
+            }
+        }
+
+        // ===============================
+        // OVERRIDE sendMessage for stop
+        // ===============================
+        const origSend = sendMessage;
+        sendMessage = function() {
+            if (typingTimer) {
+                clearTimeout(typingTimer);
+                typingTimer = null;
+                const typingEl = document.getElementById('typingIndicator');
+                if (typingEl) typingEl.remove();
+                isProcessing = false;
+                document.getElementById('sendBtn').disabled = false;
+            }
+            origSend.call(this);
+        };
+    </script>
+
+</body>
+</html>
